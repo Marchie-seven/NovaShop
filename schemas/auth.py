@@ -1,4 +1,4 @@
-from pydantic import EmailStr
+from pydantic import EmailStr,ConfigDict
 from pydantic import BaseModel
 class User(BaseModel):
     username: str
@@ -12,6 +12,7 @@ class Login(BaseModel):
 class UserInfo(BaseModel):
     username: str
     email: EmailStr
+
 
 class UserUpdate(BaseModel):
     username: str
