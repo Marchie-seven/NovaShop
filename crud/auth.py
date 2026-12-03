@@ -23,10 +23,10 @@ async def register_user(user: User, db: AsyncSession):
 #用户登录
 async def login_user(login: Login, db: AsyncSession):
     # 检查用户名是否存在
-    existing_user = await db.execute(select(UserModel).where(UserModel.email == login.email).where(UserModel.username == login.username))
+    existing_user = await db.execute(select(UserModel).where(UserModel.email == login.email))
     result = existing_user.scalars().first()
     if result is None:
-        return {"message": "邮箱或用户名不存在"}
+        return {"message": "邮箱不存在"}
     # 检查密码是否正确
     if not await verify_password(login.password, result.password_hash):
         return {"message": "密码错误"}
