@@ -5,7 +5,6 @@ class User(BaseModel):
     email: EmailStr
     password: str
 class Login(BaseModel):
-    username: str
     password: str
     email: EmailStr
 
