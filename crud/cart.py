@@ -33,6 +33,43 @@ async def add_cart_item(db: AsyncSession, user_id: int, product_id: int, quantit
     await db.refresh(cart_item)
     return cart_item
 
+#修改购物车
+async def update_cart_item(db: AsyncSession, user_id: int, quantity: int, item_id: int):
+    stmt=select(CartItem).where(CartItem.user_id==user_id,CartItem.id==item_id)
+    result=await db.execute(stmt)
+    cart_item=result.scalars().first()
+    if cart_item is None:
+        return None
+    stmt=select(Product).where(Product.id==cart_item.product_id)
+    result=await db.execute(stmt)
+    product=result.scalars().first()
+    if product is None or quantity<=0 or quantity>product.stock:
+        return None
+    cart_item.quantity=quantity
+    await db.commit()
+    await db.refresh(cart_item)
+    return cart_item
+
+#删除购物车
+async def delete_cart_item(db: AsyncSession, user_id: int, item_id: int):
+    stmt=select(CartItem).where(CartItem.user_id==user_id,CartItem.id==item_id)
+    result=await db.execute(stmt)
+    cart_item=result.scalars().first()
+    if cart_item is None:
+        return False
+    await db.delete(cart_item)
+    await db.commit()
+    return True
+
+
+
+
+
+
+
+
+
+
 
 
 
