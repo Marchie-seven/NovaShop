@@ -11,7 +11,8 @@ class CartAdd(BaseModel):
     quantity: int
     product_id: int
 
-
+class CartUpdate(BaseModel):
+    quantity: int
 
 
 
