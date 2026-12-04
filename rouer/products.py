@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from config.config import AsyncSession, get_db
 from crud.products import get_category, get_products_lists, get_products
 from schemas.products import Category,Products,ProductPage
@@ -15,7 +17,9 @@ async def get_categories(db: AsyncSession=Depends(get_db)):
 # 获取商品分页列表
 @router.get("/")
 async def get_products_list(category_id: int|None=None,key_word: str|None=None,
-                            page: int = 1, page_size: int = 20, db: AsyncSession=Depends(get_db)):
+                            page: Annotated[int, Query(ge=1)] = 1,
+                            page_size: Annotated[int, Query(ge=1)] = 20,
+                            db: AsyncSession=Depends(get_db)):
     skip=(page-1)*page_size
     products,total_count=await get_products_lists(db,category_id,key_word,skip,page_size)
     product=[Products.model_validate(item) for item in products]
