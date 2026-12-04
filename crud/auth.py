@@ -1,4 +1,5 @@
 from sqlalchemy import select,update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from model.users import User as UserModel
 from schemas.auth import User, Login
@@ -17,7 +18,15 @@ async def register_user(user: User, db: AsyncSession):
         email=user.email,
     )
     db.add(shop_user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        if exc.orig.args[:1] == (1062,):
+            existing_email = await db.scalar(select(UserModel.id).where(UserModel.email == user.email))
+            if existing_email is not None:
+                return {"message": "邮箱已存在"}
+        raise
     await db.refresh(shop_user)
     return {"message": "注册成功"}
 #用户登录
